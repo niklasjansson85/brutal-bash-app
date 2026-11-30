@@ -1,1 +1,11 @@
-
+{
+    "id": "BB-07",
+    "namn": "Kortslutnings-kniv",
+    "typ": "Vapen",
+    "raritet": "Common",
+    "grundtext": "Vid träff, tvinga försvararen att backa 1 ruta (oavsett resultat).",
+    "uppgraderingar": [
+      "Nivå 1: Tvinga försvararen att backa 2 rutor vid träff.",
+      "Nivå 2: Ger även +1 Styrka mot modeller med sköld."
+    ]
+  }
