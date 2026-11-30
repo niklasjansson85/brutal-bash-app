@@ -1,1 +1,164 @@
+body {
+  background-color: #0d0221;
+  color: #ffffff;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+  margin: 0;
+}
 
+h1 {
+  color: #ff2a85;
+  text-shadow: 0 0 10px #ff2a85, 0 0 20px #00f0ff;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+  text-align: center;
+}
+
+p.sub {
+  color: #00f0ff;
+  margin-top: 0;
+  margin-bottom: 20px;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.controls {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.manual-select {
+  margin-top: 14px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+}
+
+select {
+  background-color: #1a0b36;
+  color: #ffffff;
+  border: 2px solid #00f0ff;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 0.95rem;
+}
+
+button {
+  background: linear-gradient(90deg, #ff2a85, #7928ca);
+  color: white;
+  border: 2px solid #00f0ff;
+  padding: 12px 20px;
+  font-size: 1rem;
+  font-weight: bold;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.35);
+  text-transform: uppercase;
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+button.secondary {
+  background: #1a0b36;
+  border-color: #ff2a85;
+  box-shadow: none;
+}
+
+.card-box {
+  margin-top: 25px;
+  width: 100%;
+  max-width: 400px;
+  background-color: #1a0b36;
+  border: 2px solid #00f0ff;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 0 20px rgba(255, 42, 133, 0.35);
+  display: none;
+  box-sizing: border-box;
+}
+
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-weight: bold;
+  background-color: #ff2a85;
+  color: #fff;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.card-title {
+  font-size: 1.5rem;
+  margin: 5px 0 10px 0;
+  color: #00f0ff;
+}
+
+.card-text {
+  font-size: 1rem;
+  line-height: 1.5;
+  color: #e0e0e0;
+  margin-top: 0;
+}
+
+.upgrades-section {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(0, 240, 255, 0.3);
+}
+
+.upgrades-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  font-size: 0.9rem;
+  color: #00f0ff;
+  font-weight: bold;
+}
+
+ul.upgrade-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 15px 0;
+}
+
+ul.upgrade-list li {
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  border-radius: 6px;
+  font-size: 0.92rem;
+  background-color: rgba(255, 255, 255, 0.05);
+  border-left: 3px solid #555;
+  color: #9a9ab0;
+}
+
+ul.upgrade-list li.unlocked {
+  background-color: rgba(0, 240, 255, 0.12);
+  border-left: 3px solid #00f0ff;
+  color: #ffffff;
+}
+
+.status-msg {
+  margin-top: 12px;
+  font-size: 0.88rem;
+  color: #00f0ff;
+  text-align: center;
+  max-width: 400px;
+}
