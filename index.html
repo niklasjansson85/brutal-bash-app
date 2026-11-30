@@ -14,7 +14,7 @@
   <div class="controls">
     <button id="scanBtn">Slumpa nytt kort</button>
     <button id="nfcBtn" class="secondary">Skanna NFC</button>
-    <button id="resetBtn" class="secondary" style="display: none;">Ny match</button>
+    <button id="resetBtn" class="secondary">Nollställ &amp; Ny match</button>
   </div>
 
   <div class="manual-select">
@@ -55,7 +55,7 @@
       const raknare = document.getElementById('upgradeCounter');
       const uppgraderingsKnapp = document.getElementById('upgradeBtn');
 
-      const uppgraderingar = aktivtKort.uppgraderingar || [];
+      const uppgraderingar = (aktivtKort && aktivtKort.uppgraderingar) ? aktivtKort.uppgraderingar : [];
       lista.innerHTML = '';
 
       uppgraderingar.forEach((text, index) => {
@@ -86,7 +86,6 @@
       document.getElementById('cardName').textContent = kort.namn;
       document.getElementById('cardDesc').textContent = kort.grundtext;
       document.getElementById('cardDisplay').style.display = 'block';
-      document.getElementById('resetBtn').style.display = 'inline-block';
 
       ritaUppgraderingar();
     }
@@ -103,12 +102,26 @@
 
     function fyllKortLista() {
       const select = document.getElementById('cardSelect');
+      select.innerHTML = '<option value="">-- Välj kort manuellt --</option>';
       kortbank.forEach(kort => {
         const option = document.createElement('option');
         option.value = kort.id;
         option.textContent = (kort.id ? kort.id + ': ' : '') + kort.namn;
         select.appendChild(option);
       });
+    }
+
+    function nollstallOchNyMatch() {
+      upplastaNivaer = 0;
+      document.getElementById('cardSelect').value = '';
+      if (kortbank.length > 0) {
+        slumpaFranKortbank('Allt nollställt – ny match startad med nytt kort.');
+      } else {
+        aktivtKort = null;
+        document.getElementById('cardDisplay').style.display = 'none';
+        document.getElementById('upgradeList').innerHTML = '';
+        sattStatus('Allt nollställt – ny match redo.');
+      }
     }
 
     function hanteraIdFranText(rawText) {
@@ -205,12 +218,7 @@
     });
 
     document.getElementById('resetBtn').addEventListener('click', () => {
-      aktivtKort = null;
-      upplastaNivaer = 0;
-      document.getElementById('cardDisplay').style.display = 'none';
-      document.getElementById('resetBtn').style.display = 'none';
-      document.getElementById('upgradeList').innerHTML = '';
-      sattStatus('Match återställd.');
+      nollstallOchNyMatch();
     });
   </script>
 
