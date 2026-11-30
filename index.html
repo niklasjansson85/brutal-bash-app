@@ -12,7 +12,7 @@
   <p class="sub">NFC Kortbank &amp; Matchgenerator</p>
 
   <div class="controls">
-    <button id="scanBtn">Slumpa kort</button>
+    <button id="scanBtn">Slumpa nytt kort</button>
     <button id="nfcBtn" class="secondary">Skanna NFC</button>
     <button id="resetBtn" class="secondary" style="display: none;">Ny match</button>
   </div>
@@ -91,6 +91,16 @@
       ritaUppgraderingar();
     }
 
+    function slumpaFranKortbank(anledningText) {
+      if (kortbank.length === 0) {
+        sattStatus('Kortbanken laddas fortfarande...');
+        return;
+      }
+      const slumpIndex = Math.floor(Math.random() * kortbank.length);
+      aktiveraKort(kortbank[slumpIndex]);
+      sattStatus(anledningText || 'Slumpade ett kort till matchen.');
+    }
+
     function fyllKortLista() {
       const select = document.getElementById('cardSelect');
       kortbank.forEach(kort => {
@@ -121,7 +131,7 @@
         aktiveraKort(hittat);
         sattStatus('Kort laddat: ' + hittat.namn);
       } else {
-        sattStatus('Hittade inget kort med ID: ' + kortId);
+        slumpaFranKortbank('NFC skannad – slumpade ett kort till matchen.');
       }
     }
 
@@ -140,6 +150,8 @@
         const startCard = params.get('card');
         if (startCard) {
           hanteraIdFranText(startCard);
+        } else {
+          slumpaFranKortbank('Kort slumpat automatiskt vid matchstart.');
         }
       })
       .catch(error => {
@@ -147,13 +159,7 @@
       });
 
     document.getElementById('scanBtn').addEventListener('click', () => {
-      if (kortbank.length === 0) {
-        sattStatus('Kortbanken laddas fortfarande...');
-        return;
-      }
-      const slumpIndex = Math.floor(Math.random() * kortbank.length);
-      aktiveraKort(kortbank[slumpIndex]);
-      sattStatus('Slumpade ett kort till matchen.');
+      slumpaFranKortbank('Slumpade ett nytt kort till matchen.');
     });
 
     document.getElementById('pickCardBtn').addEventListener('click', () => {
