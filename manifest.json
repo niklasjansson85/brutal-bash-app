@@ -1,1 +1,8 @@
-
+{
+  "name": "Brutal Bash – Kortbank",
+  "short_name": "Brutal Bash",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0d0221",
+  "theme_color": "#ff2a85"
+}
