@@ -84,7 +84,7 @@
     "grundtext": "+2 Styrka, men -1 på Initiativ.",
     "uppgraderingar": [
       "Nivå 1: +3 Styrka (behåller -1 på Initiativ).",
-      "Nivå 2: Vid vinst knuffas målet 2 rutor i stället för 1."
+      "Nivå 2: Vid vinst knuffas målet 2 rutor istället för 1."
     ]
   },
   {
@@ -155,17 +155,39 @@
   },
   {
     "id": "BB-15",
+    "namn": "Huggmejsel",
+    "typ": "Vapen",
+    "raritet": "Common",
+    "grundtext": "Närstrid. +1 Styrka mot Scrapskulls-modeller.",
+    "uppgraderingar": [
+      "Nivå 1: +2 Styrka mot Scrapskulls-modeller.",
+      "Nivå 2: Ger även +1 Styrka mot övriga fraktioner vid träff."
+    ]
+  },
+  {
+    "id": "BB-16",
+    "namn": "Nätverks-spjut",
+    "typ": "Vapen",
+    "raritet": "Common",
+    "grundtext": "Räckvidd 2. +1 Styrka mot Doombeasts-modeller.",
+    "uppgraderingar": [
+      "Nivå 1: +2 Styrka mot Doombeasts-modeller.",
+      "Nivå 2: Räckvidd ökar till 3."
+    ]
+  },
+  {
+    "id": "BB-17",
     "namn": "Plåtplåt",
     "typ": "Sköld",
     "raritet": "Common",
     "grundtext": "+1 Tålighet permanent.",
     "uppgraderingar": [
       "Nivå 1: +2 Tålighet permanent totalt.",
-      "Nivå 2: Ignorera första skadan du tar i matchen."
+      "Nivå 2: Minskar inkommande skada från en attack per match med 1."
     ]
   },
   {
-    "id": "BB-16",
+    "id": "BB-18",
     "namn": "Energibarriär",
     "typ": "Sköld",
     "raritet": "Common",
@@ -176,7 +198,7 @@
     ]
   },
   {
-    "id": "BB-17",
+    "id": "BB-19",
     "namn": "Skrot-kåpa",
     "typ": "Sköld",
     "raritet": "Common",
@@ -187,7 +209,7 @@
     ]
   },
   {
-    "id": "BB-18",
+    "id": "BB-20",
     "namn": "Reflektions-modul",
     "typ": "Sköld",
     "raritet": "Common",
@@ -198,7 +220,18 @@
     ]
   },
   {
-    "id": "BB-19",
+    "id": "BB-21",
+    "namn": "Dämpare",
+    "typ": "Sköld",
+    "raritet": "Common",
+    "grundtext": "Minskar inkommande skada från skytte med 1.",
+    "uppgraderingar": [
+      "Nivå 1: Minskar inkommande skada från skytte med 2.",
+      "Nivå 2: +1 Tålighet permanent."
+    ]
+  },
+  {
+    "id": "BB-22",
     "namn": "Nödbroms",
     "typ": "Sköld",
     "raritet": "Common",
@@ -209,7 +242,18 @@
     ]
   },
   {
-    "id": "BB-20",
+    "id": "BB-23",
+    "namn": "Snabba Reflexer",
+    "typ": "Sköld",
+    "raritet": "Common",
+    "grundtext": "+1 på Tålighets-slag vid närstrid.",
+    "uppgraderingar": [
+      "Nivå 1: +2 på Tålighets-slag vid närstrid.",
+      "Nivå 2: +1 på Initiativ."
+    ]
+  },
+  {
+    "id": "BB-24",
     "namn": "Statiskt Fält",
     "typ": "Sköld",
     "raritet": "Common",
@@ -220,7 +264,18 @@
     ]
   },
   {
-    "id": "BB-21",
+    "id": "BB-25",
+    "namn": "Förstärkt Chassi",
+    "typ": "Sköld",
+    "raritet": "Common",
+    "grundtext": "+1 Tålighet.",
+    "uppgraderingar": [
+      "Nivå 1: +2 Tålighet totalt.",
+      "Nivå 2: Återfå 1 Tålighet en gång per match."
+    ]
+  },
+  {
+    "id": "BB-26",
     "namn": "Täckmantel",
     "typ": "Sköld",
     "raritet": "Common",
@@ -231,7 +286,51 @@
     ]
   },
   {
-    "id": "BB-22",
+    "id": "BB-27",
+    "namn": "Kevlar-väst",
+    "typ": "Sköld",
+    "raritet": "Common",
+    "grundtext": "Ignorera första skadan du tar i matchen.",
+    "uppgraderingar": [
+      "Nivå 1: Ignorera de två första skadorna du tar i matchen.",
+      "Nivå 2: +1 Tålighet permanent."
+    ]
+  },
+  {
+    "id": "BB-28",
+    "namn": "Magnetfält",
+    "typ": "Sköld",
+    "raritet": "Common",
+    "grundtext": "+1 Tålighet mot attacker från Doombeasts.",
+    "uppgraderingar": [
+      "Nivå 1: +2 Tålighet mot attacker från Doombeasts.",
+      "Nivå 2: +1 Tålighet mot övriga attacker."
+    ]
+  },
+  {
+    "id": "BB-29",
+    "namn": "Jordnings-kabel",
+    "typ": "Sköld",
+    "raritet": "Common",
+    "grundtext": "+1 Tålighet mot attacker från Scrapskulls.",
+    "uppgraderingar": [
+      "Nivå 1: +2 Tålighet mot attacker från Scrapskulls.",
+      "Nivå 2: +1 Tålighet mot övriga attacker."
+    ]
+  },
+  {
+    "id": "BB-30",
+    "namn": "Hölje av Glasfiber",
+    "typ": "Sköld",
+    "raritet": "Common",
+    "grundtext": "+1 Snabbhet.",
+    "uppgraderingar": [
+      "Nivå 1: +2 Snabbhet totalt.",
+      "Nivå 2: +1 på Initiativ."
+    ]
+  },
+  {
+    "id": "BB-31",
     "namn": "Varningssystem",
     "typ": "Sköld",
     "raritet": "Common",
@@ -242,7 +341,7 @@
     ]
   },
   {
-    "id": "BB-23",
+    "id": "BB-32",
     "namn": "Nöd-reparation",
     "typ": "Sköld",
     "raritet": "Common",
@@ -253,8 +352,41 @@
     ]
   },
   {
-    "id": "BB-24",
-    "namn": "Infiltration (Uppdrag)",
+    "id": "BB-33",
+    "namn": "Dataskörd",
+    "typ": "Uppdrag",
+    "raritet": "Common",
+    "grundtext": "Kontrollera 2 specifika rutor (markerade vid start) vid runda 5.",
+    "uppgraderingar": [
+      "Nivå 1: Ger +1 VP när uppdraget klaras.",
+      "Nivå 2: Modellen får +1 Snabbhet tills uppdraget är slutfört."
+    ]
+  },
+  {
+    "id": "BB-34",
+    "namn": "Jakt",
+    "typ": "Uppdrag",
+    "raritet": "Common",
+    "grundtext": "Eliminera motståndarens modell med högst Snabbhet.",
+    "uppgraderingar": [
+      "Nivå 1: Ger +1 VP när målet elimineras.",
+      "Nivå 2: +1 Styrka mot motståndarens snabbaste modell."
+    ]
+  },
+  {
+    "id": "BB-35",
+    "namn": "Överlevnad",
+    "typ": "Uppdrag",
+    "raritet": "Common",
+    "grundtext": "Ha minst 2 modeller kvar på brädet vid runda 5.",
+    "uppgraderingar": [
+      "Nivå 1: Ger +1 VP om uppdraget klaras.",
+      "Nivå 2: +1 Tålighet på dina modeller vid runda 4–5."
+    ]
+  },
+  {
+    "id": "BB-36",
+    "namn": "Infiltration",
     "typ": "Uppdrag",
     "raritet": "Common",
     "grundtext": "Avsluta en runda i motståndarens startzon (rad 1 eller 6).",
@@ -264,7 +396,51 @@
     ]
   },
   {
-    "id": "BB-25",
+    "id": "BB-37",
+    "namn": "Energisug",
+    "typ": "Uppdrag",
+    "raritet": "Common",
+    "grundtext": "Stå på en korrupt ruta i 2 rundor.",
+    "uppgraderingar": [
+      "Nivå 1: Ger +1 VP när uppdraget klaras.",
+      "Nivå 2: Ignorerar skada från den korrupta rutan under uppdraget."
+    ]
+  },
+  {
+    "id": "BB-38",
+    "namn": "Skrotsamling",
+    "typ": "Uppdrag",
+    "raritet": "Common",
+    "grundtext": "Samla 1 Skrot-markör och bär den till mitten av brädet.",
+    "uppgraderingar": [
+      "Nivå 1: Ger +1 VP när skrotet levereras.",
+      "Nivå 2: Ingen rörelseförlust när du bär markören."
+    ]
+  },
+  {
+    "id": "BB-39",
+    "namn": "Terräng-kontroll",
+    "typ": "Uppdrag",
+    "raritet": "Common",
+    "grundtext": "Ha modeller i 3 olika rutor intill terrängbitar samtidigt.",
+    "uppgraderingar": [
+      "Nivå 1: Ger +1 VP när uppdraget klaras.",
+      "Nivå 2: Modeller intill terräng får +1 Tålighet."
+    ]
+  },
+  {
+    "id": "BB-40",
+    "namn": "Dominerande Kraft",
+    "typ": "Uppdrag",
+    "raritet": "Common",
+    "grundtext": "Vinn en närstrid mot en modell med högre Tålighet än din egen.",
+    "uppgraderingar": [
+      "Nivå 1: Ger +1 VP när uppdraget klaras.",
+      "Nivå 2: +1 Styrka i närstrid mot modeller med högre Tålighet."
+    ]
+  },
+  {
+    "id": "BB-41",
     "namn": "Dubbel-pipig Plasmapuls",
     "typ": "Vapen",
     "raritet": "Uncommon",
@@ -275,7 +451,18 @@
     ]
   },
   {
-    "id": "BB-26",
+    "id": "BB-42",
+    "namn": "Sökande Missil-låda",
+    "typ": "Vapen",
+    "raritet": "Uncommon",
+    "grundtext": "Räckvidd 4. Ignorerar hinder och Täckmantel-effekter.",
+    "uppgraderingar": [
+      "Nivå 1: Räckvidd ökar till 5.",
+      "Nivå 2: Ger +1 Styrka mot mål bakom hinder."
+    ]
+  },
+  {
+    "id": "BB-43",
     "namn": "Högfrekvent Molekylärsåg",
     "typ": "Vapen",
     "raritet": "Uncommon",
@@ -286,7 +473,18 @@
     ]
   },
   {
-    "id": "BB-27",
+    "id": "BB-44",
+    "namn": "Glitch-kanon",
+    "typ": "Vapen",
+    "raritet": "Uncommon",
+    "grundtext": "Räckvidd 3. Gör ingen skada, men byter plats på anfallaren och försvararen om attacken vinner.",
+    "uppgraderingar": [
+      "Nivå 1: Räckvidd ökar till 4.",
+      "Nivå 2: Den som aktiverar platsbytet får +1 Snabbhet i nästa runda."
+    ]
+  },
+  {
+    "id": "BB-45",
     "namn": "Termisk Granatkastare",
     "typ": "Vapen",
     "raritet": "Uncommon",
@@ -297,7 +495,18 @@
     ]
   },
   {
-    "id": "BB-28",
+    "id": "BB-46",
+    "namn": "Gravitations-hammare",
+    "typ": "Vapen",
+    "raritet": "Uncommon",
+    "grundtext": "Närstrid. +1 Styrka. Kan dra försvararen 1 ruta mot dig innan du slår för attacken.",
+    "uppgraderingar": [
+      "Nivå 1: Dra försvararen upp till 2 rutor mot dig.",
+      "Nivå 2: +2 Styrka i närstrid."
+    ]
+  },
+  {
+    "id": "BB-47",
     "namn": "Cyber-krypskyttsgevär",
     "typ": "Vapen",
     "raritet": "Uncommon",
@@ -308,7 +517,18 @@
     ]
   },
   {
-    "id": "BB-29",
+    "id": "BB-48",
+    "namn": "Energi-klinga",
+    "typ": "Vapen",
+    "raritet": "Uncommon",
+    "grundtext": "Närstrid. +1 Styrka. Vid varje lyckad attack, stjäl 1 AP från motståndaren.",
+    "uppgraderingar": [
+      "Nivå 1: +2 Styrka i närstrid.",
+      "Nivå 2: Stulen AP kan användas direkt på en extra handling."
+    ]
+  },
+  {
+    "id": "BB-49",
     "namn": "Energiskölds-generator",
     "typ": "Sköld",
     "raritet": "Uncommon",
@@ -319,7 +539,7 @@
     ]
   },
   {
-    "id": "BB-30",
+    "id": "BB-50",
     "namn": "Deflektor-matris",
     "typ": "Sköld",
     "raritet": "Uncommon",
@@ -330,7 +550,117 @@
     ]
   },
   {
-    "id": "BB-31",
+    "id": "BB-51",
+    "namn": "Reaktivt Pansar",
+    "typ": "Sköld",
+    "raritet": "Uncommon",
+    "grundtext": "+1 Tålighet. Vid varje attack mot dig, får angriparen 1 skada.",
+    "uppgraderingar": [
+      "Nivå 1: +2 Tålighet totalt.",
+      "Nivå 2: Motattacken sker även om du förlorar försvarsslaget."
+    ]
+  },
+  {
+    "id": "BB-52",
+    "namn": "Tids-glitch-fält",
+    "typ": "Sköld",
+    "raritet": "Uncommon",
+    "grundtext": "Du får slå om ett misslyckat Tålighets-slag en gång per match.",
+    "uppgraderingar": [
+      "Nivå 1: Kan användas två gånger per match.",
+      "Nivå 2: +1 Tålighet permanent."
+    ]
+  },
+  {
+    "id": "BB-53",
+    "namn": "Dold Förstärkning",
+    "typ": "Sköld",
+    "raritet": "Uncommon",
+    "grundtext": "+2 Tålighet mot närstrid, men du får inte anfalla samma runda som du försvarar dig.",
+    "uppgraderingar": [
+      "Nivå 1: +3 Tålighet mot närstrid.",
+      "Nivå 2: Du får utföra en förflyttning efter ett lyckat närstridsförsvar."
+    ]
+  },
+  {
+    "id": "BB-54",
+    "namn": "Magnetisk Skrot-sköld",
+    "typ": "Sköld",
+    "raritet": "Uncommon",
+    "grundtext": "+1 Tålighet. Du får +1 på alla försvarsslag om du står intill en terrängbit.",
+    "uppgraderingar": [
+      "Nivå 1: +2 på alla försvarsslag intill terräng.",
+      "Nivå 2: +2 Tålighet permanent."
+    ]
+  },
+  {
+    "id": "BB-55",
+    "namn": "Optisk Kamouflage-modul",
+    "typ": "Sköld",
+    "raritet": "Uncommon",
+    "grundtext": "Du kan inte bli måltavla för skytte så länge du har full Tålighet.",
+    "uppgraderingar": [
+      "Nivå 1: Gäller även om du bara saknar max 1 Tålighet.",
+      "Nivå 2: +1 Snabbhet när du bryter kamouflaget."
+    ]
+  },
+  {
+    "id": "BB-56",
+    "namn": "Stasis-lås",
+    "typ": "Sköld",
+    "raritet": "Uncommon",
+    "grundtext": "Om du vinner ett försvarsslag, blir angriparen Fryst (kan inte röra sig nästa runda).",
+    "uppgraderingar": [
+      "Nivå 1: Angriparen förlorar även 1 AP nästa runda.",
+      "Nivå 2: +1 Tålighet permanent."
+    ]
+  },
+  {
+    "id": "BB-57",
+    "namn": "System-hack",
+    "typ": "Uppdrag",
+    "raritet": "Uncommon",
+    "grundtext": "Kontrollera de två mittersta rutorna på brädet. Varje runda du kontrollerar båda ger 2 VP.",
+    "uppgraderingar": [
+      "Nivå 1: Ger 3 VP varje runda du kontrollerar båda mittrutorna.",
+      "Nivå 2: Modeller på mittrutorna får +1 Tålighet."
+    ]
+  },
+  {
+    "id": "BB-58",
+    "namn": "Högprioriterat Mål",
+    "typ": "Uppdrag",
+    "raritet": "Uncommon",
+    "grundtext": "Slå tärning vid start av matchen för att utse en av motståndarens modeller som Mål. Eliminera målet för att få 5 VP.",
+    "uppgraderingar": [
+      "Nivå 1: Ger 6 VP när målet elimineras.",
+      "Nivå 2: +1 Styrka mot utsett mål."
+    ]
+  },
+  {
+    "id": "BB-59",
+    "namn": "Glitch-samlare",
+    "typ": "Uppdrag",
+    "raritet": "Uncommon",
+    "grundtext": "Samla 3 Glitch-data. Att bära en markör ger -1 på Snabbhet, men att leverera den till startzonen ger 4 VP.",
+    "uppgraderingar": [
+      "Nivå 1: Ger 5 VP per levererad markör.",
+      "Nivå 2: Inget Snabbhetsavdrag när du bär en markör."
+    ]
+  },
+  {
+    "id": "BB-60",
+    "namn": "Domination",
+    "typ": "Uppdrag",
+    "raritet": "Uncommon",
+    "grundtext": "Ha fler modeller än motståndaren i motståndarens startzon vid runda 5. Ger 6 VP.",
+    "uppgraderingar": [
+      "Nivå 1: Ger 7 VP vid runda 5.",
+      "Nivå 2: Dina modeller i motståndarens startzon får +1 Styrka."
+    ]
+  },
+  {
+    "id": "BB-61",
     "namn": "Singularitets-kanon",
     "typ": "Vapen",
     "raritet": "Rare",
@@ -341,7 +671,73 @@
     ]
   },
   {
-    "id": "BB-32",
+    "id": "BB-62",
+    "namn": "Omega-klinga",
+    "typ": "Vapen",
+    "raritet": "Rare",
+    "grundtext": "Närstrid. +3 Styrka. Om anfallaren vinner, får försvararen inte utföra några handlingar alls nästa runda.",
+    "uppgraderingar": [
+      "Nivå 1: +4 Styrka i närstrid.",
+      "Nivå 2: Ignorerar 1 poäng av försvararens Tålighet."
+    ]
+  },
+  {
+    "id": "BB-63",
+    "namn": "Nano-svärms-pistol",
+    "typ": "Vapen",
+    "raritet": "Rare",
+    "grundtext": "Räckvidd 3. Gör 1 skada per runda (underhålls) tills målet lyckas med ett Tålighets-slag.",
+    "uppgraderingar": [
+      "Nivå 1: Räckvidd ökar till 4.",
+      "Nivå 2: Målet får -1 på sitt Tålighets-slag mot svärmen."
+    ]
+  },
+  {
+    "id": "BB-64",
+    "namn": "Vakuumbomb",
+    "typ": "Vapen",
+    "raritet": "Rare",
+    "grundtext": "Räckvidd 3. Skapar en vakuum-zon på målets ruta och intilliggande rutor. Ingen modell kan gå in eller ut ur dessa rutor under nästa runda.",
+    "uppgraderingar": [
+      "Nivå 1: Räckvidd ökar till 4.",
+      "Nivå 2: Modeller som startar sin tur i zonen tar 1 skada."
+    ]
+  },
+  {
+    "id": "BB-65",
+    "namn": "Överbelastnings-spjut",
+    "typ": "Vapen",
+    "raritet": "Rare",
+    "grundtext": "Närstrid. +2 Styrka. Du får omedelbart stjäla 2 AP från motståndaren.",
+    "uppgraderingar": [
+      "Nivå 1: +3 Styrka i närstrid.",
+      "Nivå 2: Stjäl även 1 extra AP eller ge +1 Snabbhet denna runda."
+    ]
+  },
+  {
+    "id": "BB-66",
+    "namn": "Glitch-snigern (sniper)",
+    "typ": "Vapen",
+    "raritet": "Rare",
+    "grundtext": "Räckvidd 6. Ignorerar alla former av skydd och hinder.",
+    "uppgraderingar": [
+      "Nivå 1: +1 Styrka vid skott över 3 rutor.",
+      "Nivå 2: Vid träff tvingas målet bakåt 1 ruta."
+    ]
+  },
+  {
+    "id": "BB-67",
+    "namn": "Reflektions-sköld (Aegis)",
+    "typ": "Sköld",
+    "raritet": "Rare",
+    "grundtext": "Vid försvarsslag mot skytte: om du vinner slaget, skickas skadan tillbaka mot angriparen som om den vore din egen attack.",
+    "uppgraderingar": [
+      "Nivå 1: Gäller även vid oavgjort försvarsslag mot skytte.",
+      "Nivå 2: +1 Tålighet permanent."
+    ]
+  },
+  {
+    "id": "BB-68",
     "namn": "Tidsstasis-fält",
     "typ": "Sköld",
     "raritet": "Rare",
@@ -352,7 +748,92 @@
     ]
   },
   {
-    "id": "BB-33",
+    "id": "BB-69",
+    "namn": "Absorberings-hölje",
+    "typ": "Sköld",
+    "raritet": "Rare",
+    "grundtext": "Varje gång du tar skada, vinner du 1 AP istället för att förlora hälsa (upp till max AP).",
+    "uppgraderingar": [
+      "Nivå 1: Gäller upp till två skador per runda.",
+      "Nivå 2: +1 Tålighet permanent."
+    ]
+  },
+  {
+    "id": "BB-70",
+    "namn": "Total Oigenkännlighet",
+    "typ": "Sköld",
+    "raritet": "Rare",
+    "grundtext": "Du blir osynlig för alla motståndare. De kan inte välja dig som måltavla förrän du själv utför en attack.",
+    "uppgraderingar": [
+      "Nivå 1: Första attacken du utför ur osynlighet får +2 Styrka.",
+      "Nivå 2: Du förblir osynlig även efter förflyttning."
+    ]
+  },
+  {
+    "id": "BB-71",
+    "namn": "CENTRA-korruption",
+    "typ": "Uppdrag",
+    "raritet": "Rare",
+    "grundtext": "3 slumpmässiga rutor på brädet blir Kritiska noder. Att kontrollera 2 av dessa i slutet av runda 5 ger 10 VP.",
+    "uppgraderingar": [
+      "Nivå 1: Att kontrollera alla 3 noder ger 12 VP.",
+      "Nivå 2: Modeller på Kritiska noder får +1 Tålighet."
+    ]
+  },
+  {
+    "id": "BB-72",
+    "namn": "Total Anarkik",
+    "typ": "Uppdrag",
+    "raritet": "Rare",
+    "grundtext": "Förstör motståndarens mest värdefulla enhet. Om du lyckas, avslutas spelet omedelbart och du vinner, oavsett tidigare poängställning.",
+    "uppgraderingar": [
+      "Nivå 1: +1 Styrka mot motståndarens mest värdefulla enhet.",
+      "Nivå 2: +1 på Initiativ vid strid mot målet."
+    ]
+  },
+  {
+    "id": "BB-73",
+    "namn": "Data-tjuvstolt",
+    "typ": "Uppdrag",
+    "raritet": "Rare",
+    "grundtext": "Båda spelarna ska försöka samla 3 unika Glitch-fragment. Först till 3 fragment får 8 VP och motståndarens alla modeller får -1 på Snabbhet resten av spelet.",
+    "uppgraderingar": [
+      "Nivå 1: Ger 10 VP till den som först samlar 3 fragment.",
+      "Nivå 2: Dina modeller får +1 Snabbhet när uppdraget slutförs."
+    ]
+  },
+  {
+    "id": "BB-74",
+    "namn": "Systemåterställning (Global Anomali)",
+    "typ": "Glitch",
+    "raritet": "Glitch",
+    "grundtext": "Rensar alla effekter på brädet, flyttar alla modeller till startzoner och återställer Tålighet till 50%.",
+    "uppgraderingar": [
+      "Nivå 1: Dina egna modeller återställs till 75% Tålighet istället för 50%."
+    ]
+  },
+  {
+    "id": "BB-75",
+    "namn": "Koden är Min (Fraktions-övertagande)",
+    "typ": "Glitch",
+    "raritet": "Glitch",
+    "grundtext": "Välj en av motståndarens modeller. Denna modell byter omedelbart kontroll och betraktas som en del av din armé under resten av matchen.",
+    "uppgraderingar": [
+      "Nivå 1: Den övertagna modellen får +1 Styrka eller +1 Snabbhet direkt vid övertagandet."
+    ]
+  },
+  {
+    "id": "BB-76",
+    "namn": "Server-Överherre (Server King)",
+    "typ": "Super-Glitch",
+    "raritet": "Super-Glitch",
+    "grundtext": "Alla dina modeller får +2 Snabbhet och +2 Tålighet permanent, men vinner motståndaren en närstrid mot någon av dina modeller förlorar du matchen.",
+    "uppgraderingar": [
+      "Nivå 1: Dina modeller får även +1 Styrka vid alla attacker."
+    ]
+  },
+  {
+    "id": "BB-77",
     "namn": "CENTRA-kärnans Vrede",
     "typ": "Vapen",
     "raritet": "Legendary",
@@ -363,7 +844,18 @@
     ]
   },
   {
-    "id": "BB-34",
+    "id": "BB-78",
+    "namn": "Synaptisk Laser-revolver",
+    "typ": "Vapen",
+    "raritet": "Legendary",
+    "grundtext": "Räckvidd 4. Om du vinner attacken, får du utföra en omedelbar extra handling (rörelse eller skytte) med samma modell.",
+    "uppgraderingar": [
+      "Nivå 1: Räckvidd ökar till 5.",
+      "Nivå 2: Den extra handlingen får +1 Styrka eller +1 Snabbhet."
+    ]
+  },
+  {
+    "id": "BB-79",
     "namn": "Nätverkets Väktarsköld",
     "typ": "Sköld",
     "raritet": "Legendary",
@@ -374,23 +866,14 @@
     ]
   },
   {
-    "id": "BB-35",
-    "namn": "Systemåterställning (Global Anomali)",
-    "typ": "Glitch",
-    "raritet": "Glitch",
-    "grundtext": "Rensar alla effekter på brädet, flyttar alla modeller till startzoner och återställer Tålighet till 50%.",
+    "id": "BB-80",
+    "namn": "System-hegemoni",
+    "typ": "Uppdrag",
+    "raritet": "Legendary",
+    "grundtext": "Vinn matchen genom att kontrollera alla fyra hörn av brädet samtidigt i slutet av en runda. Ger +1 Snabbhet till dina modeller, men inga Glitch-kort får användas resten av matchen.",
     "uppgraderingar": [
-      "Nivå 1: Dina egna modeller återställs till 75% Tålighet istället för 50%."
-    ]
-  },
-  {
-    "id": "BB-36",
-    "namn": "Server-Överherre (Server King)",
-    "typ": "Super-Glitch",
-    "raritet": "Super-Glitch",
-    "grundtext": "Alla dina modeller får +2 Snabbhet och +2 Tålighet permanent, men vinner motståndaren en närstrid mot någon av dina modeller förlorar du matchen.",
-    "uppgraderingar": [
-      "Nivå 1: Dina modeller får även +1 Styrka vid alla attacker."
+      "Nivå 1: Dina modeller får +2 Snabbhet tills uppdraget klaras.",
+      "Nivå 2: Ger automatisk seger när alla fyra hörn kontrolleras i slutet av en runda."
     ]
   }
 ]
