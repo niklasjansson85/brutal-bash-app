@@ -62,7 +62,181 @@
       const raknare = document.getElementById('upgradeCounter');
       const uppgraderingsKnapp = document.getElementById('upgradeBtn');
 
-      const uppgraderingar = (aktivtKort && aktivtKort.uppgraderingar) ? aktivtKort.uppgraderingar : [];
+      const uppgraderingar = (aktivtKort && Array.isArray(aktivtKort.uppgraderingar))
+        ? aktivtKort.uppgraderingar
+        : [];
       lista.innerHTML = '';
 
-      uppgraderingar.
+      uppgraderingar.forEach((text, index) => {
+        const li = document.createElement('li');
+        const arUpplast = index < upplastaNivaer;
+        li.textContent = (arUpplast ? '✔ ' : '🔒 ') + text;
+        if (arUpplast) {
+          li.classList.add('unlocked');
+        }
+        lista.appendChild(li);
+      });
+
+      raknare.textContent = upplastaNivaer + ' / ' + uppgraderingar.length + ' upplåsta';
+      uppgraderingsKnapp.disabled = upplastaNivaer >= uppgraderingar.length;
+      uppgraderingsKnapp.textContent =
+        upplastaNivaer >= uppgraderingar.length
+          ? 'Alla uppgraderingar upplåsta'
+          : 'Lås upp uppgradering';
+    }
+
+    function aktiveraKort(kort) {
+      if (!kort) return;
+      aktivtKort = kort;
+      upplastaNivaer = 0;
+
+      document.getElementById('cardRarity').textContent =
+        (kort.id ? kort.id + ' • ' : '') + (kort.raritet || '') + (kort.typ ? ' • ' + kort.typ : '');
+      document.getElementById('cardName').textContent = kort.namn || 'Namnlöst kort';
+      document.getElementById('cardDesc').textContent = kort.grundtext || '';
+      document.getElementById('cardDisplay').style.display = 'block';
+
+      ritaUppgraderingar();
+    }
+
+    function slumpaFranKortbank(anledningText) {
+      if (!Array.isArray(kortbank) || kortbank.length === 0) {
+        sattStatus('Inga kort hittades i cards.json.');
+        return;
+      }
+      const slumpIndex = Math.floor(Math.random() * kortbank.length);
+      aktiveraKort(kortbank[slumpIndex]);
+      sattStatus(anledningText || 'Slumpade ett kort (' + kortbank.length + ' kort i banken).');
+    }
+
+    function fyllKortLista() {
+      const select = document.getElementById('cardSelect');
+      select.innerHTML = '<option value="">-- Välj kort manuellt --</option>';
+      kortbank.forEach(kort => {
+        const option = document.createElement('option');
+        option.value = kort.id || kort.namn;
+        option.textContent = (kort.id ? kort.id + ': ' : '') + kort.namn;
+        select.appendChild(option);
+      });
+    }
+
+    function nollstallOchNyMatch() {
+      upplastaNivaer = 0;
+      document.getElementById('cardSelect').value = '';
+      if (kortbank.length > 0) {
+        slumpaFranKortbank('Allt nollställt – ny match startad (' + kortbank.length + ' kort i banken).');
+      } else {
+        aktivtKort = null;
+        document.getElementById('cardDisplay').style.display = 'none';
+        document.getElementById('upgradeList').innerHTML = '';
+        sattStatus('Allt nollställt – ny match redo.');
+      }
+    }
+
+    function hanteraIdFranText(rawText) {
+      if (!rawText) return;
+      const trimmed = rawText.trim();
+      let kortId = trimmed;
+
+      try {
+        const url = new URL(trimmed);
+        const paramId = url.searchParams.get('card');
+        if (paramId) {
+          kortId = paramId;
+        }
+      } catch (_) {
+        // Inte en full URL, använd texten direkt som kort-ID
+      }
+
+      const hittat = kortbank.find(k =>
+        String(k.id || '').toLowerCase() === String(kortId).toLowerCase() ||
+        String(k.namn || '').toLowerCase() === String(kortId).toLowerCase()
+      );
+
+      if (hittat) {
+        aktiveraKort(hittat);
+        sattStatus('Kort laddat: ' + hittat.namn);
+      } else {
+        slumpaFranKortbank('NFC skannad – slumpade ett kort till matchen.');
+      }
+    }
+
+    fetch('cards.json', { cache: 'no-store' })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('HTTP ' + response.status);
+        }
+        return response.json();
+      })
+      .then(data => {
+        if (!Array.isArray(data) || data.length === 0) {
+          throw new Error('cards.json innehåller ingen kortlista');
+        }
+        kortbank = data;
+        fyllKortLista();
+
+        const params = new URLSearchParams(window.location.search);
+        const startCard = params.get('card');
+        if (startCard) {
+          hanteraIdFranText(startCard);
+        } else {
+          slumpaFranKortbank('Kortbank laddad (' + kortbank.length + ' kort) – kort slumpat.');
+        }
+      })
+      .catch(error => {
+        sattStatus('Fel vid laddning av cards.json: ' + error.message);
+      });
+
+    document.getElementById('scanBtn').addEventListener('click', () => {
+      slumpaFranKortbank('Slumpade ett nytt kort till matchen.');
+    });
+
+    document.getElementById('pickCardBtn').addEventListener('click', () => {
+      const valtId = document.getElementById('cardSelect').value;
+      if (!valtId) {
+        sattStatus('Välj ett kort i listan först.');
+        return;
+      }
+      hanteraIdFranText(valtId);
+    });
+
+    document.getElementById('nfcBtn').addEventListener('click', async () => {
+      if (!('NDEFReader' in window)) {
+        sattStatus('Web NFC stöds inte i den här webbläsaren. Använd manuell lista eller länk.');
+        return;
+      }
+
+      try {
+        const reader = new NDEFReader();
+        await reader.scan();
+        sattStatus('Håll NFC-kortet mot baksidan av mobilen...');
+
+        reader.addEventListener('reading', ({ message }) => {
+          for (const record of message.records) {
+            const decoder = new TextDecoder(record.encoding || 'utf-8');
+            const text = decoder.decode(record.data);
+            hanteraIdFranText(text);
+            break;
+          }
+        });
+      } catch (err) {
+        sattStatus('Kunde inte starta NFC-läsning: ' + err.message);
+      }
+    });
+
+    document.getElementById('upgradeBtn').addEventListener('click', () => {
+      if (!aktivtKort) return;
+      const maxNivaer = (aktivtKort.uppgraderingar || []).length;
+      if (upplastaNivaer < maxNivaer) {
+        upplastaNivaer++;
+        ritaUppgraderingar();
+      }
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      nollstallOchNyMatch();
+    });
+  </script>
+
+</body>
+</html>
