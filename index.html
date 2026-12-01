@@ -7,14 +7,16 @@
   <link rel="stylesheet" href="style.css">
   <link rel="manifest" href="manifest.json">
   <style>
-    .squad-tabs {
+    .squad-tabs,
+    .round-controls {
       display: flex;
       gap: 8px;
       justify-content: center;
       flex-wrap: wrap;
-      margin: 14px 0;
+      margin: 12px 0;
     }
-    .squad-tab {
+    .squad-tab,
+    .round-btn {
       padding: 8px 14px;
       border-radius: 8px;
       border: 1px solid rgba(255, 255, 255, 0.25);
@@ -23,7 +25,8 @@
       cursor: pointer;
       font-weight: 600;
     }
-    .squad-tab.active {
+    .squad-tab.active,
+    .round-btn.active {
       outline: 2px solid #ff2a85;
       background: rgba(255, 42, 133, 0.22);
     }
@@ -32,6 +35,67 @@
       font-size: 0.78em;
       opacity: 0.8;
       font-weight: 400;
+    }
+    .match-tracker {
+      max-width: 520px;
+      margin: 14px auto;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .match-tracker-title {
+      font-size: 0.9em;
+      font-weight: 700;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+    .vp-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(140px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .vp-box {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(0, 0, 0, 0.2);
+      text-align: center;
+    }
+    .vp-box label {
+      display: block;
+      font-size: 0.82em;
+      margin-bottom: 6px;
+      opacity: 0.9;
+    }
+    .vp-stepper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .vp-stepper button {
+      padding: 4px 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .vp-stepper input {
+      width: 58px;
+      text-align: center;
+      padding: 5px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.08);
+      color: inherit;
+      font-weight: 700;
+    }
+    .report-preview {
+      margin-top: 10px;
+      font-size: 0.85em;
+      opacity: 0.9;
+      text-align: center;
+      word-break: break-word;
     }
   </style>
 </head>
@@ -53,9 +117,42 @@
     <button id="pickCardBtn" class="secondary">Aktivera valt</button>
   </div>
 
+  <div class="match-tracker" aria-label="Runda och Victory Points">
+    <div class="match-tracker-title">Matchläge (Runda 1–5 &amp; VP)</div>
+    <div class="round-controls" role="group" aria-label="Välj runda 1 till 5">
+      <button type="button" class="round-btn active" data-round="1">Runda 1</button>
+      <button type="button" class="round-btn" data-round="2">Runda 2</button>
+      <button type="button" class="round-btn" data-round="3">Runda 3</button>
+      <button type="button" class="round-btn" data-round="4">Runda 4</button>
+      <button type="button" class="round-btn" data-round="5">Runda 5</button>
+    </div>
+
+    <div class="vp-grid">
+      <div class="vp-box">
+        <label for="vpOwnInput">Ditt lag (VP)</label>
+        <div class="vp-stepper">
+          <button type="button" class="secondary" id="vpOwnMinus" aria-label="Minska ditt lags VP">-</button>
+          <input type="number" id="vpOwnInput" min="0" max="999" value="0">
+          <button type="button" class="secondary" id="vpOwnPlus" aria-label="Öka ditt lags VP">+</button>
+        </div>
+      </div>
+
+      <div class="vp-box">
+        <label for="vpOppInput">Motståndaren (VP)</label>
+        <div class="vp-stepper">
+          <button type="button" class="secondary" id="vpOppMinus" aria-label="Minska motståndarens VP">-</button>
+          <input type="number" id="vpOppInput" min="0" max="999" value="0">
+          <button type="button" class="secondary" id="vpOppPlus" aria-label="Öka motståndarens VP">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="reportSummary" class="report-preview"></div>
+  </div>
+
   <div style="margin-top: 12px;">
-    <a href="https://docs.google.com/forms/d/e/1FAIpQLScoE39ppcNWn9CWhI38wrYTDKDrk4bkOLhU_tqZieYkcG17tQ/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer" style="text-decoration: none;">
-      <button type="button" class="secondary">Rapportera match / Speltest</button>
+    <a id="formLink" href="https://docs.google.com/forms/d/e/1FAIpQLScoE39ppcNWn9CWhI38wrYTDKDrk4bkOLhU_tqZieYkcG17tQ/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer" style="text-decoration: none;">
+      <button type="button" class="secondary" id="reportFormBtn">Rapportera match / Speltest</button>
     </a>
   </div>
 
@@ -93,8 +190,14 @@
   </div>
 
   <script>
+    const FORM_BASE_URL = 'https://docs.google.com/forms/d/e/1FAIpQLScoE39ppcNWn9CWhI38wrYTDKDrk4bkOLhU_tqZieYkcG17tQ/viewform?usp=publish-editor';
+    const STORAGE_KEY = 'brutalBashMatchState_v1';
+
     let kortbank = [];
     let aktivFlik = 0;
+    let aktivRunda = 1;
+    let vpOwn = 0;
+    let vpOpp = 0;
     let truppPlatser = [
       { kort: null, upplasta: 0 },
       { kort: null, upplasta: 0 },
@@ -103,6 +206,75 @@
 
     function sattStatus(text) {
       document.getElementById('statusMsg').textContent = text;
+    }
+
+    function byggMatchRapportText() {
+      const kortSammanfattning = truppPlatser
+        .map((plats, idx) => {
+          if (!plats.kort) return 'M' + (idx + 1) + ': -';
+          return 'M' + (idx + 1) + ': ' + (plats.kort.id || plats.kort.namn) + ' (uppgr ' + plats.upplasta + ')';
+        })
+        .join(' | ');
+      return 'Runda ' + aktivRunda + '/5 | VP: Ditt lag ' + vpOwn + ' - Motståndare ' + vpOpp + ' | ' + kortSammanfattning;
+    }
+
+    function sparaMatchState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          aktivRunda,
+          vpOwn,
+          vpOpp
+        }));
+      } catch (_) {}
+    }
+
+    function lasMatchState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.aktivRunda >= 1 && parsed.aktivRunda <= 5) {
+          aktivRunda = Number(parsed.aktivRunda);
+        }
+        if (typeof parsed.vpOwn === 'number' && parsed.vpOwn >= 0) {
+          vpOwn = parsed.vpOwn;
+        }
+        if (typeof parsed.vpOpp === 'number' && parsed.vpOpp >= 0) {
+          vpOpp = parsed.vpOpp;
+        }
+      } catch (_) {}
+    }
+
+    function uppdateraMatchUI() {
+      document.querySelectorAll('.round-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.round) === aktivRunda);
+      });
+
+      const ownInput = document.getElementById('vpOwnInput');
+      const oppInput = document.getElementById('vpOppInput');
+      ownInput.value = vpOwn;
+      oppInput.value = vpOpp;
+
+      const rapportText = byggMatchRapportText();
+      document.getElementById('reportSummary').textContent = 'Formulärdata: ' + rapportText;
+
+      const formLink = document.getElementById('formLink');
+      const separator = FORM_BASE_URL.includes('?') ? '&' : '?';
+      formLink.href = FORM_BASE_URL + separator + 'match_summary=' + encodeURIComponent(rapportText);
+    }
+
+    function sattRunda(runda) {
+      if (runda < 1 || runda > 5) return;
+      aktivRunda = runda;
+      sparaMatchState();
+      uppdateraMatchUI();
+    }
+
+    function sattVp(egen, motstandare) {
+      vpOwn = Math.max(0, Number.isFinite(egen) ? Math.floor(egen) : 0);
+      vpOpp = Math.max(0, Number.isFinite(motstandare) ? Math.floor(motstandare) : 0);
+      sparaMatchState();
+      uppdateraMatchUI();
     }
 
     function uppdateraFlikKnappar() {
@@ -114,6 +286,7 @@
           ? ((plats.kort.id ? plats.kort.id + ' · ' : '') + (plats.kort.namn || 'Kort'))
           : 'Inget kort';
       });
+      uppdateraMatchUI();
     }
 
     function ritaUppgraderingar() {
@@ -225,9 +398,14 @@
         { kort: null, upplasta: 0 }
       ];
       aktivFlik = 0;
+      aktivRunda = 1;
+      vpOwn = 0;
+      vpOpp = 0;
+      sparaMatchState();
+      uppdateraMatchUI();
       document.getElementById('cardSelect').value = '';
       if (kortbank.length > 0) {
-        slumpaFranKortbank('Ny match startad – Modell 1 har slumpat ett startkort.');
+        slumpaFranKortbank('Ny match startad – Runda 1, VP nollställt och Modell 1 har fått ett startkort.');
       } else {
         ritaAktivFlik();
         sattStatus('Allt nollställt – ny match redo.');
@@ -245,9 +423,7 @@
         if (paramId) {
           kortId = paramId;
         }
-      } catch (_) {
-        // Inte en full URL, använd texten direkt som kort-ID
-      }
+      } catch (_) {}
 
       const hittat = kortbank.find(k =>
         String(k.id || '').toLowerCase() === String(kortId).toLowerCase() ||
@@ -262,12 +438,41 @@
       }
     }
 
+    document.querySelectorAll('.round-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sattRunda(Number(btn.dataset.round));
+      });
+    });
+
+    document.getElementById('vpOwnMinus').addEventListener('click', () => sattVp(vpOwn - 1, vpOpp));
+    document.getElementById('vpOwnPlus').addEventListener('click', () => sattVp(vpOwn + 1, vpOpp));
+    document.getElementById('vpOppMinus').addEventListener('click', () => sattVp(vpOwn, vpOpp - 1));
+    document.getElementById('vpOppPlus').addEventListener('click', () => sattVp(vpOwn, vpOpp + 1));
+
+    document.getElementById('vpOwnInput').addEventListener('input', e => {
+      sattVp(parseInt(e.target.value, 10), vpOpp);
+    });
+    document.getElementById('vpOppInput').addEventListener('input', e => {
+      sattVp(vpOwn, parseInt(e.target.value, 10));
+    });
+
+    document.getElementById('reportFormBtn').addEventListener('click', () => {
+      const rapportText = byggMatchRapportText();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(rapportText).catch(() => {});
+      }
+      sattStatus('Öppnar formulär – rapport kopierad: ' + rapportText);
+    });
+
     document.querySelectorAll('.squad-tab').forEach(btn => {
       btn.addEventListener('click', () => {
         aktivFlik = Number(btn.dataset.slot);
         ritaAktivFlik();
       });
     });
+
+    lasMatchState();
+    uppdateraMatchUI();
 
     fetch('cards.json', { cache: 'no-store' })
       .then(response => {
@@ -339,6 +544,7 @@
       if (plats.upplasta < maxNivaer) {
         plats.upplasta++;
         ritaUppgraderingar();
+        uppdateraMatchUI();
       }
     });
 
