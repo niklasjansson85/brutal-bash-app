@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brutal Bash – Matchkort &amp; Uppgraderingar</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+  <style>
+    .squad-tabs {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 14px 0;
+    }
+    .squad-tab {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.06);
+      color: inherit;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .squad-tab.active {
+      outline: 2px solid #ff2a85;
+      background: rgba(255, 42, 133, 0.22);
+    }
+    .tab-card-hint {
+      display: block;
+      font-size: 0.78em;
+      opacity: 0.8;
+      font-weight: 400;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Brutal Bash</h1>
+  <p class="sub">NFC Kortbank &amp; Matchgenerator</p>
+
+  <div class="controls">
+    <button id="scanBtn">Slumpa nytt kort</button>
+    <button id="nfcBtn" class="secondary">Skanna NFC</button>
+    <button id="resetBtn" class="secondary">Nollställ &amp; Ny match</button>
+  </div>
+
+  <div class="manual-select">
+    <select id="cardSelect">
+      <option value="">-- Välj kort manuellt --</option>
+    </select>
+    <button id="pickCardBtn" class="secondary">Aktivera valt</button>
+  </div>
+
+  <div style="margin-top: 12px;">
+    <a href="https://docs.google.com/forms/d/e/1FAIpQLScoE39ppcNWn9CWhI38wrYTDKDrk4bkOLhU_tqZieYkcG17tQ/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer" style="text-decoration: none;">
+      <button type="button" class="secondary">Rapportera match / Speltest</button>
+    </a>
+  </div>
+
+  <div id="statusMsg" class="status-msg"></div>
+
+  <div class="squad-tabs" role="tablist" aria-label="Truppens modeller">
+    <button type="button" class="squad-tab active" data-slot="0" id="tab-0">
+      Modell 1
+      <span class="tab-card-hint" id="tabHint-0">Inget kort</span>
+    </button>
+    <button type="button" class="squad-tab" data-slot="1" id="tab-1">
+      Modell 2
+      <span class="tab-card-hint" id="tabHint-1">Inget kort</span>
+    </button>
+    <button type="button" class="squad-tab" data-slot="2" id="tab-2">
+      Modell 3
+      <span class="tab-card-hint" id="tabHint-2">Inget kort</span>
+    </button>
+  </div>
+
+  <div id="cardDisplay" class="card-box">
+    <img id="cardImage" class="card-image" alt="" style="display: none; max-width: 100%; border-radius: 8px; margin-bottom: 12px;">
+    <span id="cardRarity" class="badge"></span>
+    <h2 id="cardName" class="card-title"></h2>
+    <p id="cardDesc" class="card-text"></p>
+
+    <div class="upgrades-section">
+      <div class="upgrades-header">
+        <span>Uppgraderingar</span>
+        <span id="upgradeCounter">0 / 0 upplåsta</span>
+      </div>
+      <ul id="upgradeList" class="upgrade-list"></ul>
+      <button id="upgradeBtn" style="width: 100%;">Lås upp uppgradering</button>
+    </div>
+  </div>
+
+  <script>
+    let kortbank = [];
+    let aktivFlik = 0;
+    let truppPlatser = [
+      { kort: null, upplasta: 0 },
+      { kort: null, upplasta: 0 },
+      { kort: null, upplasta: 0 }
+    ];
+
+    function sattStatus(text) {
+      document.getElementById('statusMsg').textContent = text;
+    }
+
+    function uppdateraFlikKnappar() {
+      truppPlatser.forEach((plats, idx) => {
+        const btn = document.getElementById('tab-' + idx);
+        const hint = document.getElementById('tabHint-' + idx);
+        btn.classList.toggle('active', idx === aktivFlik);
+        hint.textContent = plats.kort
+          ? ((plats.kort.id ? plats.kort.id + ' · ' : '') + (plats.kort.namn || 'Kort'))
+          : 'Inget kort';
+      });
+    }
+
+    function ritaUppgraderingar() {
+      const plats = truppPlatser[aktivFlik];
+      const aktivtKort = plats.kort;
+      const lista = document.getElementById('upgradeList');
+      const raknare = document.getElementById('upgradeCounter');
+      const uppgraderingsKnapp = document.getElementById('upgradeBtn');
+
+      const uppgraderingar = (aktivtKort && Array.isArray(aktivtKort.uppgraderingar))
+        ? aktivtKort.uppgraderingar
+        : [];
+      lista.innerHTML = '';
+
+      uppgraderingar.forEach((text, index) => {
+        const li = document.createElement('li');
+        const arUpplast = index < plats.upplasta;
+        li.textContent = (arUpplast ? '✔ ' : '🔒 ') + text;
+        if (arUpplast) {
+          li.classList.add('unlocked');
+        }
+        lista.appendChild(li);
+      });
+
+      raknare.textContent = plats.upplasta + ' / ' + uppgraderingar.length + ' upplåsta';
+      uppgraderingsKnapp.disabled = !aktivtKort || plats.upplasta >= uppgraderingar.length;
+      uppgraderingsKnapp.textContent =
+        uppgraderingar.length > 0 && plats.upplasta >= uppgraderingar.length
+          ? 'Alla uppgraderingar upplåsta'
+          : 'Lås upp uppgradering';
+    }
+
+    function ritaAktivFlik() {
+      const plats = truppPlatser[aktivFlik];
+      const kort = plats.kort;
+      const bildEl = document.getElementById('cardImage');
+
+      uppdateraFlikKnappar();
+
+      if (!kort) {
+        bildEl.removeAttribute('src');
+        bildEl.alt = '';
+        bildEl.style.display = 'none';
+        document.getElementById('cardRarity').textContent = 'Modell ' + (aktivFlik + 1);
+        document.getElementById('cardName').textContent = 'Inget kort valt för Modell ' + (aktivFlik + 1);
+        document.getElementById('cardDesc').textContent = 'Slumpa, välj manuellt eller skanna NFC för att tilldela ett kort.';
+        document.getElementById('cardDisplay').style.display = 'block';
+        ritaUppgraderingar();
+        return;
+      }
+
+      if (kort.bild) {
+        bildEl.src = kort.bild;
+        bildEl.alt = kort.namn || 'Kortbild';
+        bildEl.style.display = 'block';
+      } else {
+        bildEl.removeAttribute('src');
+        bildEl.alt = '';
+        bildEl.style.display = 'none';
+      }
+
+      document.getElementById('cardRarity').textContent =
+        'Modell ' + (aktivFlik + 1) +
+        (kort.id ? ' • ' + kort.id : '') +
+        (kort.raritet ? ' • ' + kort.raritet : '') +
+        (kort.typ ? ' • ' + kort.typ : '');
+      document.getElementById('cardName').textContent = kort.namn || 'Namnlöst kort';
+      document.getElementById('cardDesc').textContent = kort.grundtext || '';
+      document.getElementById('cardDisplay').style.display = 'block';
+
+      ritaUppgraderingar();
+    }
+
+    function aktiveraKort(kort, flikIndex = aktivFlik) {
+      if (!kort) return;
+      truppPlatser[flikIndex] = { kort: kort, upplasta: 0 };
+      if (flikIndex === aktivFlik) {
+        ritaAktivFlik();
+      } else {
+        uppdateraFlikKnappar();
+      }
+    }
+
+    function slumpaFranKortbank(anledningText) {
+      if (!Array.isArray(kortbank) || kortbank.length === 0) {
+        sattStatus('Inga kort hittades i cards.json.');
+        return;
+      }
+      const slumpIndex = Math.floor(Math.random() * kortbank.length);
+      aktiveraKort(kortbank[slumpIndex], aktivFlik);
+      sattStatus(anledningText || ('Modell ' + (aktivFlik + 1) + ' fick ett slumpat kort.'));
+    }
+
+    function fyllKortLista() {
+      const select = document.getElementById('cardSelect');
+      select.innerHTML = '<option value="">-- Välj kort manuellt --</option>';
+      kortbank.forEach(kort => {
+        const option = document.createElement('option');
+        option.value = kort.id || kort.namn;
+        option.textContent = (kort.id ? kort.id + ': ' : '') + kort.namn;
+        select.appendChild(option);
+      });
+    }
+
+    function nollstallOchNyMatch() {
+      truppPlatser = [
+        { kort: null, upplasta: 0 },
+        { kort: null, upplasta: 0 },
+        { kort: null, upplasta: 0 }
+      ];
+      aktivFlik = 0;
+      document.getElementById('cardSelect').value = '';
+      if (kortbank.length > 0) {
+        slumpaFranKortbank('Ny match startad – Modell 1 har slumpat ett startkort.');
+      } else {
+        ritaAktivFlik();
+        sattStatus('Allt nollställt – ny match redo.');
+      }
+    }
+
+    function hanteraIdFranText(rawText) {
+      if (!rawText) return;
+      const trimmed = rawText.trim();
+      let kortId = trimmed;
+
+      try {
+        const url = new URL(trimmed);
+        const paramId = url.searchParams.get('card');
+        if (paramId) {
+          kortId = paramId;
+        }
+      } catch (_) {
+        // Inte en full URL, använd texten direkt som kort-ID
+      }
+
+      const hittat = kortbank.find(k =>
+        String(k.id || '').toLowerCase() === String(kortId).toLowerCase() ||
+        String(k.namn || '').toLowerCase() === String(kortId).toLowerCase()
+      );
+
+      if (hittat) {
+        aktiveraKort(hittat, aktivFlik);
+        sattStatus('Modell ' + (aktivFlik + 1) + ' fick kortet: ' + hittat.namn);
+      } else {
+        slumpaFranKortbank('NFC skannad – slumpade ett kort till Modell ' + (aktivFlik + 1) + '.');
+      }
+    }
+
+    document.querySelectorAll('.squad-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        aktivFlik = Number(btn.dataset.slot);
+        ritaAktivFlik();
+      });
+    });
+
+    fetch('cards.json', { cache: 'no-store' })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('HTTP ' + response.status);
+        }
+        return response.json();
+      })
+      .then(data => {
+        if (!Array.isArray(data) || data.length === 0) {
+          throw new Error('cards.json innehåller ingen kortlista');
+        }
+        kortbank = data;
+        fyllKortLista();
+
+        const params = new URLSearchParams(window.location.search);
+        const startCard = params.get('card');
+        if (startCard) {
+          hanteraIdFranText(startCard);
+        } else {
+          slumpaFranKortbank('Kortbank laddad (' + kortbank.length + ' kort) – kort slumpat till Modell 1.');
+        }
+      })
+      .catch(error => {
+        sattStatus('Fel vid laddning av cards.json: ' + error.message);
+      });
+
+    document.getElementById('scanBtn').addEventListener('click', () => {
+      slumpaFranKortbank('Slumpade ett nytt kort till Modell ' + (aktivFlik + 1) + '.');
+    });
+
+    document.getElementById('pickCardBtn').addEventListener('click', () => {
+      const valtId = document.getElementById('cardSelect').value;
+      if (!valtId) {
+        sattStatus('Välj ett kort i listan först.');
+        return;
+      }
+      hanteraIdFranText(valtId);
+    });
+
+    document.getElementById('nfcBtn').addEventListener('click', async () => {
+      if (!('NDEFReader' in window)) {
+        sattStatus('Web NFC stöds inte i den här webbläsaren. Använd manuell lista eller länk.');
+        return;
+      }
+
+      try {
+        const reader = new NDEFReader();
+        await reader.scan();
+        sattStatus('Håll NFC-kortet mot baksidan av mobilen för Modell ' + (aktivFlik + 1) + '...');
+
+        reader.addEventListener('reading', ({ message }) => {
+          for (const record of message.records) {
+            const decoder = new TextDecoder(record.encoding || 'utf-8');
+            const text = decoder.decode(record.data);
+            hanteraIdFranText(text);
+            break;
+          }
+        });
+      } catch (err) {
+        sattStatus('Kunde inte starta NFC-läsning: ' + err.message);
+      }
+    });
+
+    document.getElementById('upgradeBtn').addEventListener('click', () => {
+      const plats = truppPlatser[aktivFlik];
+      if (!plats.kort) return;
+      const maxNivaer = (plats.kort.uppgraderingar || []).length;
+      if (plats.upplasta < maxNivaer) {
+        plats.upplasta++;
+        ritaUppgraderingar();
+      }
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      nollstallOchNyMatch();
+    });
+  </script>
+
+</body>
+</html>
