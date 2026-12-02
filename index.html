@@ -30,6 +30,9 @@
       outline: 2px solid #ff2a85;
       background: rgba(255, 42, 133, 0.22);
     }
+    .round-btn.locked::after {
+      content: " 🔒";
+    }
     .tab-card-hint {
       display: block;
       font-size: 0.78em;
@@ -37,7 +40,7 @@
       font-weight: 400;
     }
     .match-tracker {
-      max-width: 520px;
+      max-width: 540px;
       margin: 14px auto;
       padding: 12px 14px;
       border-radius: 10px;
@@ -90,6 +93,36 @@
       color: inherit;
       font-weight: 700;
     }
+    .round-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .round-history {
+      margin-top: 12px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(0, 0, 0, 0.18);
+      font-size: 0.85em;
+    }
+    .round-history-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .round-history-row:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .round-history-row.current {
+      background: rgba(255, 42, 133, 0.16);
+      font-weight: 600;
+    }
     .report-preview {
       margin-top: 10px;
       font-size: 0.85em;
@@ -118,7 +151,7 @@
   </div>
 
   <div class="match-tracker" aria-label="Runda och Victory Points">
-    <div class="match-tracker-title">Matchläge (Runda 1–5 &amp; VP)</div>
+    <div class="match-tracker-title">Matchläge (Runda 1–5 &amp; VP-historik)</div>
     <div class="round-controls" role="group" aria-label="Välj runda 1 till 5">
       <button type="button" class="round-btn active" data-round="1">Runda 1</button>
       <button type="button" class="round-btn" data-round="2">Runda 2</button>
@@ -146,6 +179,13 @@
         </div>
       </div>
     </div>
+
+    <div class="round-actions">
+      <button type="button" id="lockRoundBtn">Lås rundans VP</button>
+      <button type="button" class="secondary" id="unlockRoundBtn">Lås upp runda</button>
+    </div>
+
+    <div id="roundHistory" class="round-history" aria-label="VP per runda"></div>
 
     <div id="reportSummary" class="report-preview"></div>
   </div>
@@ -191,39 +231,53 @@
 
   <script>
     const FORM_BASE_URL = 'https://docs.google.com/forms/d/e/1FAIpQLScoE39ppcNWn9CWhI38wrYTDKDrk4bkOLhU_tqZieYkcG17tQ/viewform?usp=publish-editor';
-    const STORAGE_KEY = 'brutalBashMatchState_v1';
+    const STORAGE_KEY = 'brutalBashMatchState_v2';
+
+    function skapaTommaRundor() {
+      return [1, 2, 3, 4, 5].map(runda => ({
+        round: runda,
+        vpOwn: 0,
+        vpOpp: 0,
+        locked: false
+      }));
+    }
 
     let kortbank = [];
     let aktivFlik = 0;
     let aktivRunda = 1;
-    let vpOwn = 0;
-    let vpOpp = 0;
+    let rundData = skapaTommaRundor();
     let truppPlatser = [
       { kort: null, upplasta: 0 },
       { kort: null, upplasta: 0 },
       { kort: null, upplasta: 0 }
     ];
 
+    function hamtaAktivRundaObj() {
+      return rundData.find(r => r.round === aktivRunda) || rundData[0];
+    }
+
     function sattStatus(text) {
       document.getElementById('statusMsg').textContent = text;
     }
 
     function byggMatchRapportText() {
+      const rundSammanfattning = rundData
+        .map(r => 'R' + r.round + ': ' + r.vpOwn + '-' + r.vpOpp + (r.locked ? ' [Låst]' : ''))
+        .join(' | ');
       const kortSammanfattning = truppPlatser
         .map((plats, idx) => {
           if (!plats.kort) return 'M' + (idx + 1) + ': -';
           return 'M' + (idx + 1) + ': ' + (plats.kort.id || plats.kort.namn) + ' (uppgr ' + plats.upplasta + ')';
         })
         .join(' | ');
-      return 'Runda ' + aktivRunda + '/5 | VP: Ditt lag ' + vpOwn + ' - Motståndare ' + vpOpp + ' | ' + kortSammanfattning;
+      return 'Aktiv Runda ' + aktivRunda + '/5 | ' + rundSammanfattning + ' | ' + kortSammanfattning;
     }
 
     function sparaMatchState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           aktivRunda,
-          vpOwn,
-          vpOpp
+          rundData
         }));
       } catch (_) {}
     }
@@ -236,24 +290,75 @@
         if (parsed.aktivRunda >= 1 && parsed.aktivRunda <= 5) {
           aktivRunda = Number(parsed.aktivRunda);
         }
-        if (typeof parsed.vpOwn === 'number' && parsed.vpOwn >= 0) {
-          vpOwn = parsed.vpOwn;
-        }
-        if (typeof parsed.vpOpp === 'number' && parsed.vpOpp >= 0) {
-          vpOpp = parsed.vpOpp;
+        if (Array.isArray(parsed.rundData) && parsed.rundData.length === 5) {
+          rundData = [1, 2, 3, 4, 5].map(nr => {
+            const sparad = parsed.rundData.find(item => Number(item.round) === nr);
+            return {
+              round: nr,
+              vpOwn: sparad && typeof sparad.vpOwn === 'number' ? Math.max(0, Math.floor(sparad.vpOwn)) : 0,
+              vpOpp: sparad && typeof sparad.vpOpp === 'number' ? Math.max(0, Math.floor(sparad.vpOpp)) : 0,
+              locked: Boolean(sparad && sparad.locked)
+            };
+          });
         }
       } catch (_) {}
     }
 
+    function ritaRundHistorik() {
+      const container = document.getElementById('roundHistory');
+      container.innerHTML = '';
+
+      rundData.forEach(r => {
+        const rad = document.createElement('div');
+        rad.className = 'round-history-row' + (r.round === aktivRunda ? ' current' : '');
+        rad.dataset.round = String(r.round);
+
+        const vanster = document.createElement('span');
+        vanster.textContent = 'Runda ' + r.round + (r.round === aktivRunda ? ' (Aktiv)' : '');
+
+        const hoger = document.createElement('span');
+        hoger.textContent = 'Du ' + r.vpOwn + ' – ' + r.vpOpp + ' Motst. ' + (r.locked ? '🔒 Låst' : 'Öppen');
+
+        rad.appendChild(vanster);
+        rad.appendChild(hoger);
+
+        rad.addEventListener('click', () => {
+          bytRunda(r.round, false);
+        });
+
+        container.appendChild(rad);
+      });
+    }
+
     function uppdateraMatchUI() {
+      const aktuell = hamtaAktivRundaObj();
+
       document.querySelectorAll('.round-btn').forEach(btn => {
-        btn.classList.toggle('active', Number(btn.dataset.round) === aktivRunda);
+        const nr = Number(btn.dataset.round);
+        const obj = rundData.find(r => r.round === nr);
+        btn.classList.toggle('active', nr === aktivRunda);
+        btn.classList.toggle('locked', Boolean(obj && obj.locked));
       });
 
       const ownInput = document.getElementById('vpOwnInput');
       const oppInput = document.getElementById('vpOppInput');
-      ownInput.value = vpOwn;
-      oppInput.value = vpOpp;
+      ownInput.value = aktuell.vpOwn;
+      oppInput.value = aktuell.vpOpp;
+
+      ownInput.disabled = aktuell.locked;
+      oppInput.disabled = aktuell.locked;
+      document.getElementById('vpOwnMinus').disabled = aktuell.locked;
+      document.getElementById('vpOwnPlus').disabled = aktuell.locked;
+      document.getElementById('vpOppMinus').disabled = aktuell.locked;
+      document.getElementById('vpOppPlus').disabled = aktuell.locked;
+
+      const lockBtn = document.getElementById('lockRoundBtn');
+      const unlockBtn = document.getElementById('unlockRoundBtn');
+      lockBtn.textContent = aktuell.locked ? 'Runda ' + aktivRunda + ' låst' : 'Lås Runda ' + aktivRunda;
+      lockBtn.disabled = aktuell.locked;
+      unlockBtn.disabled = !aktuell.locked;
+
+      ritaRundHistorik();
 
       const rapportText = byggMatchRapportText();
       document.getElementById('reportSummary').textContent = 'Formulärdata: ' + rapportText;
@@ -263,16 +368,42 @@
       formLink.href = FORM_BASE_URL + separator + 'match_summary=' + encodeURIComponent(rapportText);
     }
 
-    function sattRunda(runda) {
-      if (runda < 1 || runda > 5) return;
-      aktivRunda = runda;
+    function bytRunda(nyRunda, lasForegaende = true) {
+      if (nyRunda < 1 || nyRunda > 5 || nyRunda === aktivRunda) return;
+      if (lasForegaende) {
+        const foregaende = hamtaAktivRundaObj();
+        foregaende.locked = true;
+      }
+      aktivRunda = nyRunda;
       sparaMatchState();
       uppdateraMatchUI();
+      sattStatus('Visar Runda ' + aktivRunda + ' (Du ' + hamtaAktivRundaObj().vpOwn + ' – ' + hamtaAktivRundaObj().vpOpp + ' Motståndare).');
+    }
+
+    function lasAktivRunda() {
+      const aktuell = hamtaAktivRundaObj();
+      aktuell.locked = true;
+      sparaMatchState();
+      uppdateraMatchUI();
+      sattStatus('Runda ' + aktivRunda + ' låst med ' + aktuell.vpOwn + '–' + aktuell.vpOpp + ' VP.');
+    }
+
+    function lasUppAktivRunda() {
+      const aktuell = hamtaAktivRundaObj();
+      aktuell.locked = false;
+      sparaMatchState();
+      uppdateraMatchUI();
+      sattStatus('Runda ' + aktivRunda + ' upplåst för redigering.');
     }
 
     function sattVp(egen, motstandare) {
-      vpOwn = Math.max(0, Number.isFinite(egen) ? Math.floor(egen) : 0);
-      vpOpp = Math.max(0, Number.isFinite(motstandare) ? Math.floor(motstandare) : 0);
+      const aktuell = hamtaAktivRundaObj();
+      if (aktuell.locked) {
+        sattStatus('Runda ' + aktivRunda + ' är låst. Klicka "Lås upp runda" för att ändra VP.');
+        return;
+      }
+      aktuell.vpOwn = Math.max(0, Number.isFinite(egen) ? Math.floor(egen) : 0);
+      aktuell.vpOpp = Math.max(0, Number.isFinite(motstandare) ? Math.floor(motstandare) : 0);
       sparaMatchState();
       uppdateraMatchUI();
     }
@@ -399,13 +530,12 @@
       ];
       aktivFlik = 0;
       aktivRunda = 1;
-      vpOwn = 0;
-      vpOpp = 0;
+      rundData = skapaTommaRundor();
       sparaMatchState();
       uppdateraMatchUI();
       document.getElementById('cardSelect').value = '';
       if (kortbank.length > 0) {
-        slumpaFranKortbank('Ny match startad – Runda 1, VP nollställt och Modell 1 har fått ett startkort.');
+        slumpaFranKortbank('Ny match startad – Runda 1–5 nollställda och Modell 1 har fått ett startkort.');
       } else {
         ritaAktivFlik();
         sattStatus('Allt nollställt – ny match redo.');
@@ -440,20 +570,37 @@
 
     document.querySelectorAll('.round-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        sattRunda(Number(btn.dataset.round));
+        bytRunda(Number(btn.dataset.round), true);
       });
     });
 
-    document.getElementById('vpOwnMinus').addEventListener('click', () => sattVp(vpOwn - 1, vpOpp));
-    document.getElementById('vpOwnPlus').addEventListener('click', () => sattVp(vpOwn + 1, vpOpp));
-    document.getElementById('vpOppMinus').addEventListener('click', () => sattVp(vpOwn, vpOpp - 1));
-    document.getElementById('vpOppPlus').addEventListener('click', () => sattVp(vpOwn, vpOpp + 1));
+    document.getElementById('lockRoundBtn').addEventListener('click', lasAktivRunda);
+    document.getElementById('unlockRoundBtn').addEventListener('click', lasUppAktivRunda);
+
+    document.getElementById('vpOwnMinus').addEventListener('click', () => {
+      const aktuell = hamtaAktivRundaObj();
+      sattVp(aktuell.vpOwn - 1, aktuell.vpOpp);
+    });
+    document.getElementById('vpOwnPlus').addEventListener('click', () => {
+      const aktuell = hamtaAktivRundaObj();
+      sattVp(aktuell.vpOwn + 1, aktuell.vpOpp);
+    });
+    document.getElementById('vpOppMinus').addEventListener('click', () => {
+      const aktuell = hamtaAktivRundaObj();
+      sattVp(aktuell.vpOwn, aktuell.vpOpp - 1);
+    });
+    document.getElementById('vpOppPlus').addEventListener('click', () => {
+      const aktuell = hamtaAktivRundaObj();
+      sattVp(aktuell.vpOwn, aktuell.vpOpp + 1);
+    });
 
     document.getElementById('vpOwnInput').addEventListener('input', e => {
-      sattVp(parseInt(e.target.value, 10), vpOpp);
+      const aktuell = hamtaAktivRundaObj();
+      sattVp(parseInt(e.target.value, 10), aktuell.vpOpp);
     });
     document.getElementById('vpOppInput').addEventListener('input', e => {
-      sattVp(vpOwn, parseInt(e.target.value, 10));
+      const aktuell = hamtaAktivRundaObj();
+      sattVp(aktuell.vpOwn, parseInt(e.target.value, 10));
     });
 
     document.getElementById('reportFormBtn').addEventListener('click', () => {
@@ -461,7 +608,7 @@
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(rapportText).catch(() => {});
       }
-      sattStatus('Öppnar formulär – rapport kopierad: ' + rapportText);
+      sattStatus('Öppnar formulär – runda 1–5-rapport kopierad: ' + rapportText);
     });
 
     document.querySelectorAll('.squad-tab').forEach(btn => {
