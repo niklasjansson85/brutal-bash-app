@@ -147,9 +147,101 @@
       text-align: center;
       word-break: break-word;
     }
+
+    /* Synthwave / Retrowave Glitch-effekt vid ny match */
+    .glitch-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0;
+      display: none;
+      overflow: hidden;
+    }
+    .glitch-overlay.active {
+      display: block;
+      animation: glitchOverlayFlash 0.65s steps(2, end) forwards;
+    }
+    .glitch-overlay::before,
+    .glitch-overlay::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+    .glitch-overlay::before {
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 245, 255, 0.18) 0px,
+        rgba(0, 245, 255, 0.18) 2px,
+        transparent 2px,
+        transparent 6px
+      );
+      mix-blend-mode: screen;
+    }
+    .glitch-overlay::after {
+      background: linear-gradient(
+        90deg,
+        rgba(255, 42, 133, 0.28) 0%,
+        transparent 35%,
+        rgba(0, 245, 255, 0.26) 70%,
+        rgba(255, 42, 133, 0.25) 100%
+      );
+      mix-blend-mode: color-dodge;
+    }
+    .glitch-scanbar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 22px;
+      background: rgba(255, 42, 133, 0.55);
+      box-shadow: 0 -10px 24px rgba(0, 245, 255, 0.7), 0 10px 24px rgba(255, 42, 133, 0.7);
+      animation: glitchScanSweep 0.65s linear forwards;
+    }
+    body.glitch-resetting {
+      animation: glitchShake 0.65s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+      text-shadow: -2px 0 #00f5ff, 2px 0 #ff2a85;
+    }
+
+    @keyframes glitchShake {
+      0% { transform: translate(0, 0) skewX(0deg); filter: hue-rotate(0deg); }
+      15% { transform: translate(-6px, 2px) skewX(-3deg); filter: hue-rotate(45deg) contrast(1.35); }
+      30% { transform: translate(6px, -3px) skewX(4deg); filter: hue-rotate(-55deg) contrast(1.45); }
+      45% { transform: translate(-4px, -2px) skewX(-2deg); filter: hue-rotate(90deg) contrast(1.25); }
+      65% { transform: translate(4px, 3px) skewX(2deg); filter: hue-rotate(-35deg) contrast(1.3); }
+      85% { transform: translate(-2px, 1px) skewX(-1deg); filter: hue-rotate(15deg); }
+      100% { transform: translate(0, 0) skewX(0deg); filter: hue-rotate(0deg); }
+    }
+
+    @keyframes glitchOverlayFlash {
+      0% { opacity: 0.95; }
+      25% { opacity: 0.55; }
+      50% { opacity: 1; }
+      75% { opacity: 0.45; }
+      100% { opacity: 0; }
+    }
+
+    @keyframes glitchScanSweep {
+      0% { top: -10%; }
+      50% { top: 55%; }
+      100% { top: 110%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .glitch-overlay,
+      .glitch-overlay.active,
+      .glitch-scanbar,
+      body.glitch-resetting {
+        animation: none !important;
+        display: none !important;
+      }
+    }
   </style>
 </head>
 <body>
+
+  <div id="glitchOverlay" class="glitch-overlay" aria-hidden="true">
+    <div class="glitch-scanbar"></div>
+  </div>
 
   <h1>Brutal Bash</h1>
   <p class="sub">NFC Kortbank &amp; Matchgenerator</p>
@@ -273,6 +365,7 @@
       { kort: null, upplasta: 0 },
       { kort: null, upplasta: 0 }
     ];
+    let glitchTimeoutId = null;
 
     function hamtaAktivRundaObj() {
       return rundData.find(r => r.round === aktivRunda) || rundData[0];
@@ -304,6 +397,33 @@
 
     function sattStatus(text) {
       document.getElementById('statusMsg').textContent = text;
+    }
+
+    function spelaGlitchEffekt() {
+      const overlay = document.getElementById('glitchOverlay');
+      if (!overlay) return;
+
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return;
+      }
+
+      if (glitchTimeoutId) {
+        clearTimeout(glitchTimeoutId);
+      }
+
+      document.body.classList.remove('glitch-resetting');
+      overlay.classList.remove('active');
+
+      // Tvinga omstart av CSS-animationerna
+      void overlay.offsetWidth;
+
+      document.body.classList.add('glitch-resetting');
+      overlay.classList.add('active');
+
+      glitchTimeoutId = setTimeout(() => {
+        document.body.classList.remove('glitch-resetting');
+        overlay.classList.remove('active');
+      }, 660);
     }
 
     function byggMatchRapportText() {
@@ -576,6 +696,7 @@
     }
 
     function nollstallOchNyMatch() {
+      spelaGlitchEffekt();
       truppPlatser = [
         { kort: null, upplasta: 0 },
         { kort: null, upplasta: 0 },
@@ -588,10 +709,10 @@
       uppdateraMatchUI();
       document.getElementById('cardSelect').value = '';
       if (kortbank.length > 0) {
-        slumpaFranKortbank('Ny match startad – Runda 1–5 nollställda och Modell 1 har fått ett startkort.');
+        slumpaFranKortbank('⚡ SYSTEMÅTERSTÄLLNING – Ny match startad på Runda 1.');
       } else {
         ritaAktivFlik();
-        sattStatus('Allt nollställt – ny match redo.');
+        sattStatus('⚡ SYSTEMÅTERSTÄLLNING – Allt nollställt, ny match redo.');
       }
     }
 
