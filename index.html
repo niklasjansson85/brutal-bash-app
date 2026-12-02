@@ -123,6 +123,23 @@
       background: rgba(255, 42, 133, 0.16);
       font-weight: 600;
     }
+    .match-total-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.06);
+      text-align: center;
+    }
+    .match-total-score {
+      font-size: 1.05em;
+      font-weight: 700;
+    }
+    .match-winner-status {
+      margin-top: 4px;
+      font-size: 0.9em;
+      font-weight: 600;
+    }
     .report-preview {
       margin-top: 10px;
       font-size: 0.85em;
@@ -186,6 +203,11 @@
     </div>
 
     <div id="roundHistory" class="round-history" aria-label="VP per runda"></div>
+
+    <div class="match-total-box" aria-live="polite">
+      <div id="totalVpScore" class="match-total-score">Totalt VP: Du 0 – 0 Motståndare</div>
+      <div id="winnerStatus" class="match-winner-status">Ställning: Oavgjort</div>
+    </div>
 
     <div id="reportSummary" class="report-preview"></div>
   </div>
@@ -256,11 +278,37 @@
       return rundData.find(r => r.round === aktivRunda) || rundData[0];
     }
 
+    function beraknaTotalVp() {
+      return rundData.reduce((acc, r) => {
+        acc.own += Number(r.vpOwn) || 0;
+        acc.opp += Number(r.vpOpp) || 0;
+        return acc;
+      }, { own: 0, opp: 0 });
+    }
+
+    function hamtaMatchResultatText(total) {
+      const allaLasta = rundData.every(r => r.locked);
+      const slutskede = aktivRunda === 5 || allaLasta;
+      if (total.own > total.opp) {
+        return slutskede
+          ? 'Vinnare: Ditt lag (+' + (total.own - total.opp) + ' VP)'
+          : 'Leder: Ditt lag (+' + (total.own - total.opp) + ' VP)';
+      }
+      if (total.opp > total.own) {
+        return slutskede
+          ? 'Vinnare: Motståndaren (+' + (total.opp - total.own) + ' VP)'
+          : 'Leder: Motståndaren (+' + (total.opp - total.own) + ' VP)';
+      }
+      return slutskede ? 'Slutresultat: Oavgjort' : 'Ställning: Oavgjort';
+    }
+
     function sattStatus(text) {
       document.getElementById('statusMsg').textContent = text;
     }
 
     function byggMatchRapportText() {
+      const total = beraknaTotalVp();
+      const resultatText = hamtaMatchResultatText(total);
       const rundSammanfattning = rundData
         .map(r => 'R' + r.round + ': ' + r.vpOwn + '-' + r.vpOpp + (r.locked ? ' [Låst]' : ''))
         .join(' | ');
@@ -270,7 +318,7 @@
           return 'M' + (idx + 1) + ': ' + (plats.kort.id || plats.kort.namn) + ' (uppgr ' + plats.upplasta + ')';
         })
         .join(' | ');
-      return 'Aktiv Runda ' + aktivRunda + '/5 | ' + rundSammanfattning + ' | ' + kortSammanfattning;
+      return 'Totalt VP: Du ' + total.own + ' - ' + total.opp + ' Motst. (' + resultatText + ') | Runda ' + aktivRunda + '/5 | ' + rundSammanfattning + ' | ' + kortSammanfattning;
     }
 
     function sparaMatchState() {
@@ -359,6 +407,11 @@
       unlockBtn.disabled = !aktuell.locked;
 
       ritaRundHistorik();
+
+      const total = beraknaTotalVp();
+      document.getElementById('totalVpScore').textContent =
+        'Totalt VP (Runda 1–5): Du ' + total.own + ' – ' + total.opp + ' Motståndare';
+      document.getElementById('winnerStatus').textContent = hamtaMatchResultatText(total);
 
       const rapportText = byggMatchRapportText();
       document.getElementById('reportSummary').textContent = 'Formulärdata: ' + rapportText;
@@ -608,7 +661,7 @@
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(rapportText).catch(() => {});
       }
-      sattStatus('Öppnar formulär – runda 1–5-rapport kopierad: ' + rapportText);
+      sattStatus('Öppnar formulär – matchrapport med totalt VP kopierad: ' + rapportText);
     });
 
     document.querySelectorAll('.squad-tab').forEach(btn => {
